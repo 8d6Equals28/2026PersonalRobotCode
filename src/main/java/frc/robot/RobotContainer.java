@@ -37,55 +37,55 @@ import frc.robot.subsystems.shooter.hood.HoodSubsystem;
 */
 
 public class RobotContainer {
-/*
-  private final HopperSubsystem hopper;
-  private final KickerSubsystem kicker;
-  private final RollerSubsystem roller;
-  private final FlywheelSubsystem flywheel;
-  private final HoodSubsystem hood;
-  private final ArmSubsystem arm;
+  /*
+    private final HopperSubsystem hopper;
+    private final KickerSubsystem kicker;
+    private final RollerSubsystem roller;
+    private final FlywheelSubsystem flywheel;
+    private final HoodSubsystem hood;
+    private final ArmSubsystem arm;
 
-  private final CommandPS5Controller driverController = new CommandPS5Controller(0);
+    private final CommandPS5Controller driverController = new CommandPS5Controller(0);
 
-  public RobotContainer() {
+    public RobotContainer() {
 
-    if (RobotBase.isReal()) {
-      hopper = new HopperSubsystem(new HopperIOReal());
-      kicker = new KickerSubsystem(new KickerIOReal());
-      roller = new RollerSubsystem(new RollerIOReal());
-      flywheel = new FlywheelSubsystem(new FlywheelIOReal());
-      hood = new HoodSubsystem(new HoodIOReal());
-      arm = new ArmSubsystem(new ArmIOReal());
-    } else {
-      if (RobotConstants.isReplay) {
-        // Replay
-        hopper = new HopperSubsystem(new HopperIO() {});
-        kicker = new KickerSubsystem(new KickerIO() {});
-        roller = new RollerSubsystem(new RollerIO() {});
-        flywheel = new FlywheelSubsystem(new FlywheelIO() {});
-        hood = new HoodSubsystem(new HoodIO() {});
-        arm = new ArmSubsystem(new ArmIO() {});
+      if (RobotBase.isReal()) {
+        hopper = new HopperSubsystem(new HopperIOReal());
+        kicker = new KickerSubsystem(new KickerIOReal());
+        roller = new RollerSubsystem(new RollerIOReal());
+        flywheel = new FlywheelSubsystem(new FlywheelIOReal());
+        hood = new HoodSubsystem(new HoodIOReal());
+        arm = new ArmSubsystem(new ArmIOReal());
       } else {
-        hopper = new HopperSubsystem(new HopperIOSim());
-        kicker = new KickerSubsystem(new KickerIOSim());
-        roller = new RollerSubsystem(new RollerIOSim());
-        flywheel = new FlywheelSubsystem(new FlywheelIOSim());
-        hood = new HoodSubsystem(new HoodIOSim());
-        arm = new ArmSubsystem(new ArmIOSim());
+        if (RobotConstants.isReplay) {
+          // Replay
+          hopper = new HopperSubsystem(new HopperIO() {});
+          kicker = new KickerSubsystem(new KickerIO() {});
+          roller = new RollerSubsystem(new RollerIO() {});
+          flywheel = new FlywheelSubsystem(new FlywheelIO() {});
+          hood = new HoodSubsystem(new HoodIO() {});
+          arm = new ArmSubsystem(new ArmIO() {});
+        } else {
+          hopper = new HopperSubsystem(new HopperIOSim());
+          kicker = new KickerSubsystem(new KickerIOSim());
+          roller = new RollerSubsystem(new RollerIOSim());
+          flywheel = new FlywheelSubsystem(new FlywheelIOSim());
+          hood = new HoodSubsystem(new HoodIOSim());
+          arm = new ArmSubsystem(new ArmIOSim());
+        }
       }
+      configureBindings();
     }
-    configureBindings();
-  }
 
-  private void configureBindings() {
-    driverController.povDown().whileTrue(HoodCommands.setPositionZero(hood));
-    driverController.povRight().whileTrue(HoodCommands.setPositionDown(hood));
-    driverController.povUp().whileTrue(HoodCommands.setPositionUp(hood));
-  }
+    private void configureBindings() {
+      driverController.povDown().whileTrue(HoodCommands.setPositionZero(hood));
+      driverController.povRight().whileTrue(HoodCommands.setPositionDown(hood));
+      driverController.povUp().whileTrue(HoodCommands.setPositionUp(hood));
+    }
 
-  public Command getAutonomousCommand() {
-    return Commands.print("No autonomous command configured");
-  }
-*/
+    public Command getAutonomousCommand() {
+      return Commands.print("No autonomous command configured");
+    }
+  */
 
 }
