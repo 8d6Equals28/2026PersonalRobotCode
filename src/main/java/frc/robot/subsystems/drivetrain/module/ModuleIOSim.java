@@ -28,20 +28,21 @@ public class ModuleIOSim implements ModuleIO {
 
   public ModuleIOSim(SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> constants) {
     driveSim = new DCMotorSim(LinearSystemId.createDCMotorSystem(ModuleConstants.driveGearboxSim, constants.DriveInertia, constants.DriveMotorGearRatio), ModuleConstants.driveGearboxSim);
-    turnSim = new DCMotorSim(LinearSystemId.createDCMotorSystem(ModuleConstants.turnGearboxSim, constants.SteerInertia, constants.DriveMotorGearRatio), ModuleConstants.turnGearboxSim);
+    turnSim = new DCMotorSim(LinearSystemId.createDCMotorSystem(ModuleConstants.turnGearboxSim, constants.SteerInertia, constants.SteerMotorGearRatio), ModuleConstants.turnGearboxSim);
+    turnController.enableContinuousInput(-0.5, 0.5);
   }
 
   @Override
   public void updateInputs(ModuleIOInputs inputs) {
     if (driveClosedLoop) {
-      driveAppliedVolts = driveFFVolts + driveController.calculate(driveSim.getAngularVelocityRadPerSec());
+      driveAppliedVolts = driveFFVolts + driveController.calculate(Units.radiansToRotations(driveSim.getAngularVelocityRadPerSec()));
     } else {
       driveController.reset();
     }
     if (turnClosedLoop) {
-      turnAppliedVolts = turnController.calculate(turnSim.getAngularPositionRad());
+      turnAppliedVolts = turnController.calculate(Units.radiansToRotations(turnSim.getAngularPositionRad()));
     } else {
-      driveController.reset();
+      turnController.reset();
     }
 
     driveSim.setInputVoltage(MathUtil.clamp(driveAppliedVolts, -12.0, 12.0));
@@ -51,7 +52,7 @@ public class ModuleIOSim implements ModuleIO {
 
     inputs.driveConnected = true;
     inputs.drivePositionRot = Units.radiansToRotations(driveSim.getAngularPositionRad());
-    inputs.driveVelocityRotPerSec = driveSim.getAngularVelocityRadPerSec();
+    inputs.driveVelocityRotPerSec = Units.radiansToRotations(driveSim.getAngularVelocityRadPerSec());
     inputs.driveAppliedVolts = MathUtil.clamp(driveAppliedVolts, -12.0, 12.0);
     inputs.driveCurrentAmps = Math.abs(driveSim.getCurrentDrawAmps());
 
@@ -60,6 +61,8 @@ public class ModuleIOSim implements ModuleIO {
     inputs.turnAbsolutePosition = Units.radiansToRotations(turnSim.getAngularPositionRad());
     inputs.turnPosition = Units.radiansToRotations(turnSim.getAngularPositionRad());
     inputs.turnVelocityRotPerSec = Units.radiansToRotations(turnSim.getAngularVelocityRadPerSec());
+    inputs.turnAppliedVolts = turnAppliedVolts;
+    inputs.turnCurrentAmps = Math.abs(turnSim.getCurrentDrawAmps());
 
     inputs.odometryTimestamps = new double[] {Timer.getFPGATimestamp()};
     inputs.odometryDrivePositions = new double[] {inputs.drivePositionRot};
@@ -81,7 +84,7 @@ public class ModuleIOSim implements ModuleIO {
   @Override
   public void setDriveVelocity(double velocityRotPerSec) {
     driveClosedLoop = true;
-    driveFFVolts = ModuleConstants.driveKSSim * Math.signum(velocityRotPerSec) + ModuleConstants.driveKVSim * velocityRotPerSec;
+    driveFFVolts = ModuleConstants.driveKSSim * Math.signum(velocityRotPerSec) + ModuleConstants.driveKVRotSim * velocityRotPerSec;
     driveController.setSetpoint(velocityRotPerSec);
   }
 

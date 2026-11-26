@@ -32,7 +32,7 @@ public interface ModuleIO {
 
   public default void setTurnOpenLoop(double output) {}
 
-  public default void setDriveVelocity(double velocityRadPerSec) {}
+  public default void setDriveVelocity(double velocityRotPerSec) {}
 
   public default void setTurnPosition(double rotation) {}
 }
