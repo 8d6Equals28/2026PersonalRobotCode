@@ -1,5 +1,7 @@
 package frc.robot.subsystems.drivetrain.drive;
 
+import static edu.wpi.first.units.Units.*;
+
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -22,40 +24,50 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.subsystems.drivetrain.PhoenixOdometryThread;
 import frc.robot.subsystems.drivetrain.gyro.GyroIO;
 import frc.robot.subsystems.drivetrain.gyro.GyroIOInputsAutoLogged;
-import frc.robot.subsystems.drivetrain.module.ModuleIO;
 import frc.robot.subsystems.drivetrain.module.Module;
 import frc.robot.subsystems.drivetrain.module.ModuleConstants;
-
-import static edu.wpi.first.units.Units.*;
+import frc.robot.subsystems.drivetrain.module.ModuleIO;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
-
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
-public class Drive extends SubsystemBase{
+public class Drive extends SubsystemBase {
   static final Lock odometryLock = new ReentrantLock();
   private final GyroIO gyroIO;
   private final GyroIOInputsAutoLogged gyroInputs = new GyroIOInputsAutoLogged();
   private final Module[] modules = new Module[4];
   private final SysIdRoutine sysId;
-  private final Alert gyroDisconnectedAlert = new Alert("Gyro is cooked, I guess we use wheel kinematics now.", AlertType.kError);
+  private final Alert gyroDisconnectedAlert =
+      new Alert("Gyro is cooked, I guess we use wheel kinematics now.", AlertType.kError);
 
-  private SwerveDriveKinematics kinematics = new SwerveDriveKinematics(new Translation2d[] 
-     {new Translation2d(DriveConstants.FrontLeft.LocationX, DriveConstants.FrontLeft.LocationY),
-      new Translation2d(DriveConstants.FrontRight.LocationX, DriveConstants.FrontRight.LocationY),
-      new Translation2d(DriveConstants.BackLeft.LocationX, DriveConstants.BackLeft.LocationY),
-      new Translation2d(DriveConstants.BackRight.LocationX, DriveConstants.BackRight.LocationY)});
+  private SwerveDriveKinematics kinematics = new SwerveDriveKinematics(new Translation2d[] {
+    new Translation2d(DriveConstants.FrontLeft.LocationX, DriveConstants.FrontLeft.LocationY),
+    new Translation2d(DriveConstants.FrontRight.LocationX, DriveConstants.FrontRight.LocationY),
+    new Translation2d(DriveConstants.BackLeft.LocationX, DriveConstants.BackLeft.LocationY),
+    new Translation2d(DriveConstants.BackRight.LocationX, DriveConstants.BackRight.LocationY)
+  });
   private double rawGyroRotation = 0;
-  private SwerveModulePosition[] lastModulePositions = new SwerveModulePosition[] {new SwerveModulePosition(),new SwerveModulePosition(),new SwerveModulePosition(),new SwerveModulePosition()};
+  private SwerveModulePosition[] lastModulePositions = new SwerveModulePosition[] {
+    new SwerveModulePosition(),
+    new SwerveModulePosition(),
+    new SwerveModulePosition(),
+    new SwerveModulePosition()
+  };
 
-  private SwerveDrivePoseEstimator poseEstimator = new SwerveDrivePoseEstimator(kinematics, Rotation2d.fromRotations(rawGyroRotation), lastModulePositions, Pose2d.kZero);
+  private SwerveDrivePoseEstimator poseEstimator = new SwerveDrivePoseEstimator(
+      kinematics, Rotation2d.fromRotations(rawGyroRotation), lastModulePositions, Pose2d.kZero);
 
   private final LoggedNetworkNumber kPTunable;
   private final LoggedNetworkNumber kVTunable;
 
-  public Drive(GyroIO gyroIO, ModuleIO flModuleIO, ModuleIO frModuleIO, ModuleIO blModuleIO, ModuleIO brModuleIO) {
+  public Drive(
+      GyroIO gyroIO,
+      ModuleIO flModuleIO,
+      ModuleIO frModuleIO,
+      ModuleIO blModuleIO,
+      ModuleIO brModuleIO) {
     this.gyroIO = gyroIO;
     modules[0] = new Module(flModuleIO, 0, DriveConstants.FrontLeft);
     modules[1] = new Module(frModuleIO, 1, DriveConstants.FrontRight);
@@ -63,26 +75,22 @@ public class Drive extends SubsystemBase{
     modules[3] = new Module(brModuleIO, 3, DriveConstants.BackRight);
 
     if (RobotBase.isReal()) {
-  kPTunable =
-      new LoggedNetworkNumber("/Tuning/Drive/kP", DriveConstants.FrontLeft.DriveMotorGains.kP);
-  kVTunable =
-      new LoggedNetworkNumber("/Tuning/Drive/kV", DriveConstants.FrontLeft.DriveMotorGains.kV);
-} else {
-  kPTunable = new LoggedNetworkNumber("/Tuning/Drive/kP", ModuleConstants.driveKPSim);
-  kVTunable = new LoggedNetworkNumber("/Tuning/Drive/kV", ModuleConstants.driveKVRotSim);
-}
+      kPTunable =
+          new LoggedNetworkNumber("/Tuning/Drive/kP", DriveConstants.FrontLeft.DriveMotorGains.kP);
+      kVTunable =
+          new LoggedNetworkNumber("/Tuning/Drive/kV", DriveConstants.FrontLeft.DriveMotorGains.kV);
+    } else {
+      kPTunable = new LoggedNetworkNumber("/Tuning/Drive/kP", ModuleConstants.driveKPSim);
+      kVTunable = new LoggedNetworkNumber("/Tuning/Drive/kV", ModuleConstants.driveKVRotSim);
+    }
     PhoenixOdometryThread.getInstance().start();
-    sysId =
-        new SysIdRoutine(
-            new SysIdRoutine.Config(
-                null,
-                null,
-                null,
-                (state) -> Logger.recordOutput("Drive/SysIdState", state.toString())),
-            new SysIdRoutine.Mechanism(
-                (voltage) -> runCharacterization(voltage.in(Volts)), null, this));
-    
+    sysId = new SysIdRoutine(
+        new SysIdRoutine.Config(
+            null, null, null, (state) -> Logger.recordOutput("Drive/SysIdState", state.toString())),
+        new SysIdRoutine.Mechanism(
+            (voltage) -> runCharacterization(voltage.in(Volts)), null, this));
   }
+
   public void runCharacterization(double output) {
     for (int i = 0; i < 4; i++) {
       modules[i].runCharacterization(output);
@@ -94,13 +102,13 @@ public class Drive extends SubsystemBase{
     odometryLock.lock();
     gyroIO.updateInputs(gyroInputs);
     Logger.processInputs("Drive/Gyro", gyroInputs);
-    for (var module: modules) {
+    for (var module : modules) {
       module.periodic();
     }
     odometryLock.unlock();
 
     if (DriverStation.isDisabled()) {
-      for (var module:modules) {
+      for (var module : modules) {
         module.stop();
       }
     }
@@ -117,7 +125,9 @@ public class Drive extends SubsystemBase{
       SwerveModulePosition[] moduleDeltas = new SwerveModulePosition[4];
       for (int m = 0; m < 4; m++) {
         modulePositions[m] = modules[m].getOdometryPositions()[i];
-        moduleDeltas[m] = new SwerveModulePosition(moduleDeltas[m].distanceMeters - lastModulePositions[m].distanceMeters, modulePositions[m].angle);
+        moduleDeltas[m] = new SwerveModulePosition(
+            moduleDeltas[m].distanceMeters - lastModulePositions[m].distanceMeters,
+            modulePositions[m].angle);
         lastModulePositions[m] = modulePositions[m];
       }
       if (gyroInputs.connected) {
@@ -127,7 +137,8 @@ public class Drive extends SubsystemBase{
         rawGyroRotation = rawGyroRotation + twist.dtheta / (2.0 * Math.PI);
       }
 
-      poseEstimator.updateWithTime(sampleTimestamps[i], Rotation2d.fromRotations(rawGyroRotation), modulePositions);
+      poseEstimator.updateWithTime(
+          sampleTimestamps[i], Rotation2d.fromRotations(rawGyroRotation), modulePositions);
     }
 
     gyroDisconnectedAlert.set(!gyroInputs.connected && RobotBase.isReal());
@@ -210,7 +221,8 @@ public class Drive extends SubsystemBase{
   }
 
   public void setPose(Pose2d pose) {
-    poseEstimator.resetPosition(Rotation2d.fromRotations(rawGyroRotation), getModulePositions(), pose);
+    poseEstimator.resetPosition(
+        Rotation2d.fromRotations(rawGyroRotation), getModulePositions(), pose);
   }
 
   public void addVisionMeasurement(

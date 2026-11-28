@@ -1,22 +1,22 @@
 package frc.robot.subsystems.drivetrain.module;
 
-import org.littletonrobotics.junction.Logger;
-
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
-
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
+import org.littletonrobotics.junction.Logger;
 
 public class Module {
   private final ModuleIO io;
   private final ModuleIOInputsAutoLogged inputs = new ModuleIOInputsAutoLogged();
   private final int index;
-  private final SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> constants;
+  private final SwerveModuleConstants<
+          TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
+      constants;
 
   private final Alert driveDisconnectedAlert;
   private final Alert turnDisconnectedAlert;
@@ -24,49 +24,45 @@ public class Module {
   private SwerveModulePosition[] odometryPositions = new SwerveModulePosition[] {};
 
   public Module(
-    ModuleIO io,
-    int index,
-    SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> constants
-  ) {
+      ModuleIO io,
+      int index,
+      SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
+          constants) {
     this.io = io;
     this.index = index;
     this.constants = constants;
-    driveDisconnectedAlert =
-        new Alert(
-            "Drive motor on module " + Integer.toString(index) + " is cooked.",
-            AlertType.kError);
-    turnDisconnectedAlert =
-        new Alert(
-            "Turn motor on module " + Integer.toString(index) + " is cooked.", AlertType.kError);
-    turnEncoderDisconnectedAlert =
-        new Alert(
-            "Turn encoder on module " + Integer.toString(index) + " is cooked.",
-            AlertType.kError);
+    driveDisconnectedAlert = new Alert(
+        "Drive motor on module " + Integer.toString(index) + " is cooked.", AlertType.kError);
+    turnDisconnectedAlert = new Alert(
+        "Turn motor on module " + Integer.toString(index) + " is cooked.", AlertType.kError);
+    turnEncoderDisconnectedAlert = new Alert(
+        "Turn encoder on module " + Integer.toString(index) + " is cooked.", AlertType.kError);
   }
-  
-  public void periodic () {
+
+  public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Drive/Module" + Integer.toString(index), inputs);
 
     int sampleCount = inputs.odometryTimestamps.length;
     odometryPositions = new SwerveModulePosition[sampleCount];
     for (int i = 0; i < sampleCount; i++) {
-      double positionMeters =
-          (inputs.odometryDrivePositions[i]
-                  + (inputs.odometryTurnPositions[i]
-                      * constants.CouplingGearRatio
-                      / constants.DriveMotorGearRatio))
-              * constants.WheelRadius * 2.0 * Math.PI;
+      double positionMeters = (inputs.odometryDrivePositions[i]
+              + (inputs.odometryTurnPositions[i]
+                  * constants.CouplingGearRatio
+                  / constants.DriveMotorGearRatio))
+          * constants.WheelRadius
+          * 2.0
+          * Math.PI;
       double angle = inputs.odometryTurnPositions[i];
-      odometryPositions[i] = new SwerveModulePosition(positionMeters, Rotation2d.fromRotations(angle));
+      odometryPositions[i] =
+          new SwerveModulePosition(positionMeters, Rotation2d.fromRotations(angle));
     }
   }
 
   public void runSetpoint(SwerveModuleState state) {
     state.optimize(Rotation2d.fromRotations(inputs.turnPosition));
     state.cosineScale(Rotation2d.fromRotations(inputs.turnPosition));
-    io.setDriveVelocity(
-    (state.speedMetersPerSecond / (2.0 * Math.PI * constants.WheelRadius))
+    io.setDriveVelocity((state.speedMetersPerSecond / (2.0 * Math.PI * constants.WheelRadius))
         - (inputs.turnVelocityRotPerSec
             * constants.CouplingGearRatio
             / constants.DriveMotorGearRatio));
@@ -85,10 +81,10 @@ public class Module {
 
   public double getPositionMeters() {
     return (inputs.drivePositionRot
-            + (inputs.turnPosition
-                * constants.CouplingGearRatio
-                / constants.DriveMotorGearRatio))
-        * constants.WheelRadius * 2 * Math.PI;
+            + (inputs.turnPosition * constants.CouplingGearRatio / constants.DriveMotorGearRatio))
+        * constants.WheelRadius
+        * 2
+        * Math.PI;
   }
 
   public double getVelocityMetersPerSec() {
@@ -96,11 +92,13 @@ public class Module {
   }
 
   public SwerveModulePosition getPosition() {
-    return new SwerveModulePosition(getPositionMeters(), Rotation2d.fromRotations(inputs.turnPosition));
+    return new SwerveModulePosition(
+        getPositionMeters(), Rotation2d.fromRotations(inputs.turnPosition));
   }
 
   public SwerveModuleState getState() {
-    return new SwerveModuleState(getVelocityMetersPerSec(), Rotation2d.fromRotations(inputs.turnPosition));
+    return new SwerveModuleState(
+        getVelocityMetersPerSec(), Rotation2d.fromRotations(inputs.turnPosition));
   }
 
   public SwerveModulePosition[] getOdometryPositions() {

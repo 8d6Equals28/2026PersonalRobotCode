@@ -1,9 +1,9 @@
 package frc.robot.subsystems.drivetrain.drive;
 
-import com.ctre.phoenix6.CANBus;
+import static edu.wpi.first.units.Units.*;
+
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
-import com.ctre.phoenix6.configs.Pigeon2Configuration;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -17,8 +17,6 @@ import com.ctre.phoenix6.swerve.SwerveModuleConstants.DriveMotorArrangement;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.SteerFeedbackType;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.SteerMotorArrangement;
 import com.ctre.phoenix6.swerve.SwerveModuleConstantsFactory;
-
-import static edu.wpi.first.units.Units.*;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
@@ -32,15 +30,14 @@ import frc.robot.subsystems.drivetrain.gyro.GyroConstants;
 
 public class DriveConstants {
   public static final double driveBaseRadius = 0.392200;
-private static final Slot0Configs steerGains =
-      new Slot0Configs()
-          .withKP(100)
-          .withKI(0)
-          .withKD(0.5)
-          .withKS(0.1)
-          .withKV(2.49)
-          .withKA(0)
-          .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign);
+  private static final Slot0Configs steerGains = new Slot0Configs()
+      .withKP(100)
+      .withKI(0)
+      .withKD(0.5)
+      .withKS(0.1)
+      .withKV(2.49)
+      .withKA(0)
+      .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign);
   private static final Slot0Configs driveGains =
       new Slot0Configs().withKP(0.4).withKI(0).withKD(0).withKS(0).withKV(0.6);
 
@@ -57,18 +54,14 @@ private static final Slot0Configs steerGains =
 
   private static final Current kSlipCurrent = Amps.of(120);
 
-  private static final TalonFXConfiguration driveInitialConfigs =
-      new TalonFXConfiguration()
-          .withCurrentLimits(
-              new CurrentLimitsConfigs()
-                  .withSupplyCurrentLimit(Amps.of(70))
-                  .withSupplyCurrentLimitEnable(true));
-  private static final TalonFXConfiguration steerInitialConfigs =
-      new TalonFXConfiguration()
-          .withCurrentLimits(
-              new CurrentLimitsConfigs()
-                  .withStatorCurrentLimit(Amps.of(60))
-                  .withStatorCurrentLimitEnable(true));
+  private static final TalonFXConfiguration driveInitialConfigs = new TalonFXConfiguration()
+      .withCurrentLimits(new CurrentLimitsConfigs()
+          .withSupplyCurrentLimit(Amps.of(70))
+          .withSupplyCurrentLimitEnable(true));
+  private static final TalonFXConfiguration steerInitialConfigs = new TalonFXConfiguration()
+      .withCurrentLimits(new CurrentLimitsConfigs()
+          .withStatorCurrentLimit(Amps.of(60))
+          .withStatorCurrentLimitEnable(true));
   private static final CANcoderConfiguration encoderInitialConfigs = new CANcoderConfiguration();
 
   // Measured robot speed (m/s) at 12 V applied output;
@@ -101,29 +94,28 @@ private static final Slot0Configs steerGains =
 
   private static final SwerveModuleConstantsFactory<
           TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
-      ConstantCreator =
-          new SwerveModuleConstantsFactory<
-                  TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>()
-              .withDriveMotorGearRatio(kDriveGearRatio)
-              .withSteerMotorGearRatio(kSteerGearRatio)
-              .withCouplingGearRatio(kCoupleRatio)
-              .withWheelRadius(kWheelRadius)
-              .withSteerMotorGains(steerGains)
-              .withDriveMotorGains(driveGains)
-              .withSteerMotorClosedLoopOutput(kSteerClosedLoopOutput)
-              .withDriveMotorClosedLoopOutput(kDriveClosedLoopOutput)
-              .withSlipCurrent(kSlipCurrent)
-              .withSpeedAt12Volts(kSpeedAt12Volts)
-              .withDriveMotorType(kDriveMotorType)
-              .withSteerMotorType(kSteerMotorType)
-              .withFeedbackSource(kSteerFeedbackType)
-              .withDriveMotorInitialConfigs(driveInitialConfigs)
-              .withSteerMotorInitialConfigs(steerInitialConfigs)
-              .withEncoderInitialConfigs(encoderInitialConfigs)
-              .withSteerInertia(kSteerInertiaSim)
-              .withDriveInertia(kDriveInertiaSim)
-              .withSteerFrictionVoltage(kSteerFrictionVoltage)
-              .withDriveFrictionVoltage(kDriveFrictionVoltage);
+      ConstantCreator = new SwerveModuleConstantsFactory<
+              TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>()
+          .withDriveMotorGearRatio(kDriveGearRatio)
+          .withSteerMotorGearRatio(kSteerGearRatio)
+          .withCouplingGearRatio(kCoupleRatio)
+          .withWheelRadius(kWheelRadius)
+          .withSteerMotorGains(steerGains)
+          .withDriveMotorGains(driveGains)
+          .withSteerMotorClosedLoopOutput(kSteerClosedLoopOutput)
+          .withDriveMotorClosedLoopOutput(kDriveClosedLoopOutput)
+          .withSlipCurrent(kSlipCurrent)
+          .withSpeedAt12Volts(kSpeedAt12Volts)
+          .withDriveMotorType(kDriveMotorType)
+          .withSteerMotorType(kSteerMotorType)
+          .withFeedbackSource(kSteerFeedbackType)
+          .withDriveMotorInitialConfigs(driveInitialConfigs)
+          .withSteerMotorInitialConfigs(steerInitialConfigs)
+          .withEncoderInitialConfigs(encoderInitialConfigs)
+          .withSteerInertia(kSteerInertiaSim)
+          .withDriveInertia(kDriveInertiaSim)
+          .withSteerFrictionVoltage(kSteerFrictionVoltage)
+          .withDriveFrictionVoltage(kDriveFrictionVoltage);
 
   private static final int kFrontLeftDriveMotorId = 1;
   private static final int kFrontLeftSteerMotorId = 2;
@@ -167,62 +159,59 @@ private static final Slot0Configs steerGains =
 
   public static final SwerveModuleConstants<
           TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
-      FrontLeft =
-          ConstantCreator.createModuleConstants(
-              kFrontLeftSteerMotorId,
-              kFrontLeftDriveMotorId,
-              kFrontLeftEncoderId,
-              kFrontLeftEncoderOffset,
-              kFrontLeftXPos,
-              kFrontLeftYPos,
-              kInvertLeftSide,
-              kFrontLeftSteerMotorInverted,
-              kFrontLeftEncoderInverted);
+      FrontLeft = ConstantCreator.createModuleConstants(
+          kFrontLeftSteerMotorId,
+          kFrontLeftDriveMotorId,
+          kFrontLeftEncoderId,
+          kFrontLeftEncoderOffset,
+          kFrontLeftXPos,
+          kFrontLeftYPos,
+          kInvertLeftSide,
+          kFrontLeftSteerMotorInverted,
+          kFrontLeftEncoderInverted);
   public static final SwerveModuleConstants<
           TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
-      FrontRight =
-          ConstantCreator.createModuleConstants(
-              kFrontRightSteerMotorId,
-              kFrontRightDriveMotorId,
-              kFrontRightEncoderId,
-              kFrontRightEncoderOffset,
-              kFrontRightXPos,
-              kFrontRightYPos,
-              kInvertRightSide,
-              kFrontRightSteerMotorInverted,
-              kFrontRightEncoderInverted);
+      FrontRight = ConstantCreator.createModuleConstants(
+          kFrontRightSteerMotorId,
+          kFrontRightDriveMotorId,
+          kFrontRightEncoderId,
+          kFrontRightEncoderOffset,
+          kFrontRightXPos,
+          kFrontRightYPos,
+          kInvertRightSide,
+          kFrontRightSteerMotorInverted,
+          kFrontRightEncoderInverted);
   public static final SwerveModuleConstants<
           TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
-      BackLeft =
-          ConstantCreator.createModuleConstants(
-              kBackLeftSteerMotorId,
-              kBackLeftDriveMotorId,
-              kBackLeftEncoderId,
-              kBackLeftEncoderOffset,
-              kBackLeftXPos,
-              kBackLeftYPos,
-              kInvertLeftSide,
-              kBackLeftSteerMotorInverted,
-              kBackLeftEncoderInverted);
+      BackLeft = ConstantCreator.createModuleConstants(
+          kBackLeftSteerMotorId,
+          kBackLeftDriveMotorId,
+          kBackLeftEncoderId,
+          kBackLeftEncoderOffset,
+          kBackLeftXPos,
+          kBackLeftYPos,
+          kInvertLeftSide,
+          kBackLeftSteerMotorInverted,
+          kBackLeftEncoderInverted);
   public static final SwerveModuleConstants<
           TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
-      BackRight =
-          ConstantCreator.createModuleConstants(
-              kBackRightSteerMotorId,
-              kBackRightDriveMotorId,
-              kBackRightEncoderId,
-              kBackRightEncoderOffset,
-              kBackRightXPos,
-              kBackRightYPos,
-              kInvertRightSide,
-              kBackRightSteerMotorInverted,
-              kBackRightEncoderInverted);
+      BackRight = ConstantCreator.createModuleConstants(
+          kBackRightSteerMotorId,
+          kBackRightDriveMotorId,
+          kBackRightEncoderId,
+          kBackRightEncoderOffset,
+          kBackRightXPos,
+          kBackRightYPos,
+          kInvertRightSide,
+          kBackRightSteerMotorInverted,
+          kBackRightEncoderInverted);
 
   public static class TunerSwerveDrivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> {
     public TunerSwerveDrivetrain(
         SwerveDrivetrainConstants drivetrainConstants, SwerveModuleConstants<?, ?, ?>... modules) {
       super(TalonFX::new, TalonFX::new, CANcoder::new, drivetrainConstants, modules);
     }
+
     public TunerSwerveDrivetrain(
         SwerveDrivetrainConstants drivetrainConstants,
         double odometryUpdateFrequency,

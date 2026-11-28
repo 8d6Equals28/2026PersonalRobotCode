@@ -1,9 +1,7 @@
 package frc.robot.subsystems.drivetrain.module;
 
 import com.ctre.phoenix6.CANBus;
-
 import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.util.Units;
 
 public class ModuleConstants {
   public static final CANBus kCANBus = new CANBus("Default Name", "./logs/example.hoot");

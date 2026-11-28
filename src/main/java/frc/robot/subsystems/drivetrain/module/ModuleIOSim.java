@@ -1,14 +1,10 @@
 package frc.robot.subsystems.drivetrain.module;
 
-import org.littletonrobotics.junction.AutoLog;
-
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
-
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Timer;
@@ -20,27 +16,40 @@ public class ModuleIOSim implements ModuleIO {
 
   private boolean driveClosedLoop = false;
   private boolean turnClosedLoop = false;
-  private PIDController driveController = new PIDController(ModuleConstants.driveKPSim, 0, ModuleConstants.driveKDSim);
-  private PIDController turnController = new PIDController(ModuleConstants.turnKPSim, 0, ModuleConstants.turnKDSim);
+  private PIDController driveController =
+      new PIDController(ModuleConstants.driveKPSim, 0, ModuleConstants.driveKDSim);
+  private PIDController turnController =
+      new PIDController(ModuleConstants.turnKPSim, 0, ModuleConstants.turnKDSim);
   private double driveFFVolts;
   private double driveAppliedVolts = 0.0;
   private double turnAppliedVolts = 0.0;
 
-  public ModuleIOSim(SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> constants) {
-    driveSim = new DCMotorSim(LinearSystemId.createDCMotorSystem(ModuleConstants.driveGearboxSim, constants.DriveInertia, constants.DriveMotorGearRatio), ModuleConstants.driveGearboxSim);
-    turnSim = new DCMotorSim(LinearSystemId.createDCMotorSystem(ModuleConstants.turnGearboxSim, constants.SteerInertia, constants.SteerMotorGearRatio), ModuleConstants.turnGearboxSim);
+  public ModuleIOSim(
+      SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
+          constants) {
+    driveSim = new DCMotorSim(
+        LinearSystemId.createDCMotorSystem(
+            ModuleConstants.driveGearboxSim, constants.DriveInertia, constants.DriveMotorGearRatio),
+        ModuleConstants.driveGearboxSim);
+    turnSim = new DCMotorSim(
+        LinearSystemId.createDCMotorSystem(
+            ModuleConstants.turnGearboxSim, constants.SteerInertia, constants.SteerMotorGearRatio),
+        ModuleConstants.turnGearboxSim);
     turnController.enableContinuousInput(-0.5, 0.5);
   }
 
   @Override
   public void updateInputs(ModuleIOInputs inputs) {
     if (driveClosedLoop) {
-      driveAppliedVolts = driveFFVolts + driveController.calculate(Units.radiansToRotations(driveSim.getAngularVelocityRadPerSec()));
+      driveAppliedVolts = driveFFVolts
+          + driveController.calculate(
+              Units.radiansToRotations(driveSim.getAngularVelocityRadPerSec()));
     } else {
       driveController.reset();
     }
     if (turnClosedLoop) {
-      turnAppliedVolts = turnController.calculate(Units.radiansToRotations(turnSim.getAngularPositionRad()));
+      turnAppliedVolts =
+          turnController.calculate(Units.radiansToRotations(turnSim.getAngularPositionRad()));
     } else {
       turnController.reset();
     }
@@ -52,7 +61,8 @@ public class ModuleIOSim implements ModuleIO {
 
     inputs.driveConnected = true;
     inputs.drivePositionRot = Units.radiansToRotations(driveSim.getAngularPositionRad());
-    inputs.driveVelocityRotPerSec = Units.radiansToRotations(driveSim.getAngularVelocityRadPerSec());
+    inputs.driveVelocityRotPerSec =
+        Units.radiansToRotations(driveSim.getAngularVelocityRadPerSec());
     inputs.driveAppliedVolts = MathUtil.clamp(driveAppliedVolts, -12.0, 12.0);
     inputs.driveCurrentAmps = Math.abs(driveSim.getCurrentDrawAmps());
 
@@ -84,7 +94,8 @@ public class ModuleIOSim implements ModuleIO {
   @Override
   public void setDriveVelocity(double velocityRotPerSec) {
     driveClosedLoop = true;
-    driveFFVolts = ModuleConstants.driveKSSim * Math.signum(velocityRotPerSec) + ModuleConstants.driveKVRotSim * velocityRotPerSec;
+    driveFFVolts = ModuleConstants.driveKSSim * Math.signum(velocityRotPerSec)
+        + ModuleConstants.driveKVRotSim * velocityRotPerSec;
     driveController.setSetpoint(velocityRotPerSec);
   }
 

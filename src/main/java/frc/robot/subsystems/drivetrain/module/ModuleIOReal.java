@@ -1,7 +1,5 @@
 package frc.robot.subsystems.drivetrain.module;
 
-import java.util.Queue;
-
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.StatusSignal;
@@ -18,26 +16,26 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
-
 import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.units.measure.Angle;
 import frc.robot.subsystems.drivetrain.DrivetrainConstants;
 import frc.robot.subsystems.drivetrain.PhoenixOdometryThread;
+import java.util.Queue;
 
 public class ModuleIOReal implements ModuleIO {
-  private final SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> constants;
+  private final SwerveModuleConstants<
+          TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
+      constants;
 
   private final TalonFX driveTalon;
   private final TalonFX turnTalon;
   private final CANcoder cancoder;
-  
+
   private final VoltageOut voltageRequest = new VoltageOut(0);
   private final PositionVoltage positionVoltageRequest = new PositionVoltage(0.0);
   private final VelocityVoltage velocityVoltageRequest = new VelocityVoltage(0.0);
 
   private final Queue<Double> timestampQueue;
-  
+
   private final StatusSignal<?> drivePosition;
   private final Queue<?> drivePositionQueue;
   private final StatusSignal<?> driveVelocity;
@@ -53,12 +51,16 @@ public class ModuleIOReal implements ModuleIO {
 
   private final TalonFXConfiguration driveConfig;
 
-  private final Debouncer driveConnectedDebounce = new Debouncer(0.25, Debouncer.DebounceType.kFalling);
-  private final Debouncer turnConnectedDebounce = new Debouncer(0.25, Debouncer.DebounceType.kFalling);
-  private final Debouncer turnEncoderConnectedDebounce = new Debouncer(0.25, Debouncer.DebounceType.kFalling);
+  private final Debouncer driveConnectedDebounce =
+      new Debouncer(0.25, Debouncer.DebounceType.kFalling);
+  private final Debouncer turnConnectedDebounce =
+      new Debouncer(0.25, Debouncer.DebounceType.kFalling);
+  private final Debouncer turnEncoderConnectedDebounce =
+      new Debouncer(0.25, Debouncer.DebounceType.kFalling);
 
   public ModuleIOReal(
-    SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> constants) {
+      SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
+          constants) {
     this.constants = constants;
     driveTalon = new TalonFX(constants.DriveMotorId, ModuleConstants.kCANBus);
     turnTalon = new TalonFX(constants.SteerMotorId, ModuleConstants.kCANBus);
@@ -72,8 +74,7 @@ public class ModuleIOReal implements ModuleIO {
     driveConfig.TorqueCurrent.PeakReverseTorqueCurrent = -constants.SlipCurrent;
     driveConfig.CurrentLimits.StatorCurrentLimit = constants.SlipCurrent;
     driveConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-    driveConfig.MotorOutput.Inverted =
-      constants.DriveMotorInverted
+    driveConfig.MotorOutput.Inverted = constants.DriveMotorInverted
         ? InvertedValue.Clockwise_Positive
         : InvertedValue.CounterClockwise_Positive;
 
@@ -94,14 +95,13 @@ public class ModuleIOReal implements ModuleIO {
     turnConfig.Feedback.RotorToSensorRatio = constants.SteerMotorGearRatio;
     turnConfig.MotionMagic.MotionMagicCruiseVelocity = 100.0 / constants.SteerMotorGearRatio;
     turnConfig.MotionMagic.MotionMagicAcceleration =
-      turnConfig.MotionMagic.MotionMagicCruiseVelocity / 0.100;
+        turnConfig.MotionMagic.MotionMagicCruiseVelocity / 0.100;
     turnConfig.MotionMagic.MotionMagicExpo_kV = 0.12 * constants.SteerMotorGearRatio;
     turnConfig.MotionMagic.MotionMagicExpo_kA = 0.1;
     turnConfig.ClosedLoopGeneral.ContinuousWrap = true;
-    turnConfig.MotorOutput.Inverted =
-      constants.SteerMotorInverted
-          ? InvertedValue.Clockwise_Positive
-          : InvertedValue.CounterClockwise_Positive;
+    turnConfig.MotorOutput.Inverted = constants.SteerMotorInverted
+        ? InvertedValue.Clockwise_Positive
+        : InvertedValue.CounterClockwise_Positive;
 
     for (int i = 0; i < 6; i++) {
       var error = turnTalon.getConfigurator().apply(turnConfig, 0.25);
@@ -110,10 +110,9 @@ public class ModuleIOReal implements ModuleIO {
 
     CANcoderConfiguration cancoderConfig = constants.EncoderInitialConfigs;
     cancoderConfig.MagnetSensor.MagnetOffset = constants.EncoderOffset;
-    cancoderConfig.MagnetSensor.SensorDirection =
-        constants.EncoderInverted
-            ? SensorDirectionValue.Clockwise_Positive
-            : SensorDirectionValue.CounterClockwise_Positive;
+    cancoderConfig.MagnetSensor.SensorDirection = constants.EncoderInverted
+        ? SensorDirectionValue.Clockwise_Positive
+        : SensorDirectionValue.CounterClockwise_Positive;
     cancoder.getConfigurator().apply(cancoderConfig);
 
     timestampQueue = PhoenixOdometryThread.getInstance().makeTimestampQueue();
@@ -170,13 +169,9 @@ public class ModuleIOReal implements ModuleIO {
     inputs.odometryTimestamps =
         timestampQueue.stream().mapToDouble((Double value) -> value).toArray();
     inputs.odometryDrivePositions =
-    drivePositionQueue.stream()
-        .mapToDouble(value -> (double) value)
-        .toArray();
+        drivePositionQueue.stream().mapToDouble(value -> (double) value).toArray();
     inputs.odometryTurnPositions =
-    turnPositionQueue.stream()
-        .mapToDouble(value -> (double) value)
-        .toArray();
+        turnPositionQueue.stream().mapToDouble(value -> (double) value).toArray();
     timestampQueue.clear();
     drivePositionQueue.clear();
     turnPositionQueue.clear();
@@ -186,7 +181,7 @@ public class ModuleIOReal implements ModuleIO {
   public void setDriveOpenLoop(double output) {
     driveTalon.setControl(voltageRequest.withOutput(output));
   }
-  
+
   @Override
   public void setTurnOpenLoop(double output) {
     turnTalon.setControl(voltageRequest.withOutput(output));
