@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.drivetrain.drive.Drive;
 import frc.robot.subsystems.drivetrain.drive.DriveConstants;
+import java.util.function.DoubleSupplier;
 
 public class DriveCommands {
   private DriveCommands() {}
@@ -27,12 +28,14 @@ public class DriveCommands {
         .getTranslation();
   }
 
-  public static Command joystickDrive(Drive drive, double x, double y, double inputOmega) {
+  public static Command joystickDrive(
+      Drive drive, DoubleSupplier x, DoubleSupplier y, DoubleSupplier inputOmega) {
     return Commands.run(
         () -> {
-          Translation2d linearVelocity = getLinearVelocityFromJoysticks(x, y);
+          Translation2d linearVelocity =
+              getLinearVelocityFromJoysticks(x.getAsDouble(), y.getAsDouble());
 
-          double omega = MathUtil.applyDeadband(inputOmega, DriveConstants.deadband);
+          double omega = MathUtil.applyDeadband(inputOmega.getAsDouble(), DriveConstants.deadband);
 
           omega = Math.copySign(omega * omega, omega);
 

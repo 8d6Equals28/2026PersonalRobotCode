@@ -154,9 +154,9 @@ public class RobotContainer {
   private void configureButtonBindings() {
     drive.setDefaultCommand(DriveCommands.joystickDrive(
         drive,
-        -controller.getLeftY() * 0.8,
-        -controller.getLeftX() * 0.8,
-        -controller.getRightX()));
+        () -> -controller.getLeftY() * 0.8,
+        () -> -controller.getLeftX() * 0.8,
+        () -> -controller.getRightX()));
   }
 
   public Command getAutonomousCommand() {

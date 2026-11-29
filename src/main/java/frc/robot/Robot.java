@@ -19,8 +19,6 @@ public class Robot extends LoggedRobot {
   private RobotContainer robotContainer;
 
   public Robot() {
-    Logger.start();
-    robotContainer = new RobotContainer();
     if (RobotBase.isReal()) {
       Logger.addDataReceiver(new WPILOGWriter());
       Logger.addDataReceiver(new NT4Publisher());
@@ -35,6 +33,8 @@ public class Robot extends LoggedRobot {
         Logger.addDataReceiver(new NT4Publisher());
       }
     }
+    Logger.start();
+    robotContainer = new RobotContainer();
   }
 
   @Override
