@@ -22,6 +22,9 @@ public class VisionConstants {
   public static double maxAmbiguity = 0.3;
   public static double maxZError = 0.75;
 
+  public static double linearStdDevBaseline = 0.02;
+  public static double angularStdDevBaseline = 0.06;
+
   public static double[] cameraStdDevFactors = new double[] {
     1.0, // Camera 0
     1.0, // Camera 1

@@ -10,13 +10,13 @@ import frc.robot.subsystems.drivetrain.DrivetrainConstants;
 import frc.robot.subsystems.drivetrain.PhoenixOdometryThread;
 import java.util.Queue;
 
-public class GyroIOPigeon2 implements GyroIO {
+public class GyroIOReal implements GyroIO {
   private final Pigeon2 pigeon = new Pigeon2(GyroConstants.kPigeonId, GyroConstants.kCANBus);
   private final StatusSignal<?> yaw = pigeon.getYaw();
   private final Queue<?> yawPositionQueue;
   private final Queue<?> yawTimestampQueue;
 
-  public GyroIOPigeon2() {
+  public GyroIOReal() {
     if (GyroConstants.Pigeon2Configs != null) {
       pigeon.getConfigurator().apply(GyroConstants.Pigeon2Configs);
     } else {
@@ -33,8 +33,8 @@ public class GyroIOPigeon2 implements GyroIO {
   @Override
   public void updateInputs(GyroIOInputs inputs) {
     inputs.connected = BaseStatusSignal.refreshAll(yaw).equals(StatusCode.OK);
-    inputs.yawPosition = yaw.getValueAsDouble();
-    yawTimestampQueue.stream().mapToDouble(value -> (double) value).toArray();
+    inputs.yawPosition = Units.degreesToRotations(yaw.getValueAsDouble());
+    inputs.yawTimestamps = yawTimestampQueue.stream().mapToDouble(value -> (double) value).toArray();
     inputs.yawPositions = yawPositionQueue.stream()
         .mapToDouble(value -> Units.degreesToRotations((double) value))
         .toArray();

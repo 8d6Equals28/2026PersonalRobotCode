@@ -8,9 +8,9 @@ public interface VisionIO {
   @AutoLog
   public static class VisionIOInputs {
     public boolean connected = false;
-    public TargetObservation lastestTargetObservation =
+    public TargetObservation latestTargetObservation =
         new TargetObservation(Rotation2d.kZero, Rotation2d.kZero);
-    public PoseObservation[] poseObservation = new PoseObservation[0];
+    public PoseObservation[] poseObservations = new PoseObservation[0];
     public int[] tagIds = new int[0];
   }
 
@@ -18,4 +18,6 @@ public interface VisionIO {
       double timestamp, Pose3d pose, double ambiguity, int tagCount, double averageTagDistance) {}
 
   public static record TargetObservation(Rotation2d tx, Rotation2d ty) {}
+
+  public default void updateInputs(VisionIOInputs inputs) {}
 }

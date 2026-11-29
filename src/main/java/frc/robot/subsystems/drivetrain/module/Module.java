@@ -57,6 +57,10 @@ public class Module {
       odometryPositions[i] =
           new SwerveModulePosition(positionMeters, Rotation2d.fromRotations(angle));
     }
+
+    driveDisconnectedAlert.set(!inputs.driveConnected);
+    turnDisconnectedAlert.set(!inputs.turnConnected);
+    turnEncoderDisconnectedAlert.set(!inputs.turnEncoderConnected);
   }
 
   public void runSetpoint(SwerveModuleState state) {

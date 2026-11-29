@@ -3,6 +3,8 @@ package frc.robot.subsystems.drivetrain;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import edu.wpi.first.wpilibj.RobotController;
+import frc.robot.subsystems.drivetrain.drive.Drive;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
@@ -44,7 +46,7 @@ public class PhoenixOdometryThread extends Thread {
   public Queue<Double> registerSignal(StatusSignal<?> signal) {
     Queue<Double> queue = new ArrayBlockingQueue<>(20);
     signalsLock.lock();
-    // Drive.odometryLock.lock();
+    Drive.odometryLock.lock();
     try {
       BaseStatusSignal[] newSignals = new BaseStatusSignal[phoenixSignals.length + 1];
       System.arraycopy(phoenixSignals, 0, newSignals, 0, phoenixSignals.length);
@@ -53,7 +55,7 @@ public class PhoenixOdometryThread extends Thread {
       phoenixQueues.add(queue);
     } finally {
       signalsLock.unlock();
-      // Drive.odometryLock.unlock();
+      Drive.odometryLock.unlock();
     }
     return queue;
   }
@@ -61,24 +63,24 @@ public class PhoenixOdometryThread extends Thread {
   public Queue<Double> registerSignal(DoubleSupplier signal) {
     Queue<Double> queue = new ArrayBlockingQueue<>(20);
     signalsLock.lock();
-    // Drive.odometryLock.lock();
+    Drive.odometryLock.lock();
     try {
       genericSignals.add(signal);
       genericQueues.add(queue);
     } finally {
       signalsLock.unlock();
-      // Drive.odometryLock.unlock();
+      Drive.odometryLock.unlock();
     }
     return queue;
   }
 
   public Queue<Double> makeTimestampQueue() {
     Queue<Double> queue = new ArrayBlockingQueue<>(20);
-    // Drive.odometryLock.lock();
+    Drive.odometryLock.lock();
     try {
       timestampQueues.add(queue);
     } finally {
-      // Drive.odometryLock.unlock();
+      Drive.odometryLock.unlock();
     }
     return queue;
   }
@@ -99,6 +101,7 @@ public class PhoenixOdometryThread extends Thread {
       } finally {
         signalsLock.unlock();
       }
+      Drive.odometryLock.lock();
       try {
         double timestamp = RobotController.getFPGATime() / 1e6;
         double totalLatency = 0.0;
@@ -119,7 +122,7 @@ public class PhoenixOdometryThread extends Thread {
           timestampQueues.get(i).offer(timestamp);
         }
       } finally {
-        // Drive.odometryLock.unlock();
+        Drive.odometryLock.unlock();
       }
     }
   }

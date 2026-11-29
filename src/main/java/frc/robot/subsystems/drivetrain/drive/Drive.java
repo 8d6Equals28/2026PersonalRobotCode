@@ -34,7 +34,7 @@ import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
 public class Drive extends SubsystemBase {
-  static final Lock odometryLock = new ReentrantLock();
+  public static final Lock odometryLock = new ReentrantLock();
   private final GyroIO gyroIO;
   private final GyroIOInputsAutoLogged gyroInputs = new GyroIOInputsAutoLogged();
   private final Module[] modules = new Module[4];
@@ -126,7 +126,7 @@ public class Drive extends SubsystemBase {
       for (int m = 0; m < 4; m++) {
         modulePositions[m] = modules[m].getOdometryPositions()[i];
         moduleDeltas[m] = new SwerveModulePosition(
-            moduleDeltas[m].distanceMeters - lastModulePositions[m].distanceMeters,
+            modulePositions[m].distanceMeters - lastModulePositions[m].distanceMeters,
             modulePositions[m].angle);
         lastModulePositions[m] = modulePositions[m];
       }
