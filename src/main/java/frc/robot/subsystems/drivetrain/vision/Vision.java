@@ -2,11 +2,6 @@ package frc.robot.subsystems.drivetrain.vision;
 
 import static frc.robot.subsystems.drivetrain.vision.VisionConstants.*;
 
-import java.util.LinkedList;
-import java.util.List;
-
-import org.littletonrobotics.junction.Logger;
-
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -17,6 +12,9 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import java.util.LinkedList;
+import java.util.List;
+import org.littletonrobotics.junction.Logger;
 
 public class Vision extends SubsystemBase {
   private final VisionConsumer consumer;
@@ -36,8 +34,7 @@ public class Vision extends SubsystemBase {
     this.disconnectedAlerts = new Alert[io.length];
     for (int i = 0; i < inputs.length; i++) {
       disconnectedAlerts[i] =
-          new Alert(
-              "Vision camera " + Integer.toString(i) + " is cooked.", AlertType.kWarning);
+          new Alert("Vision camera " + Integer.toString(i) + " is cooked.", AlertType.kWarning);
     }
   }
 
@@ -73,17 +70,14 @@ public class Vision extends SubsystemBase {
       }
 
       for (var observation : inputs[cameraIndex].poseObservations) {
-        boolean rejectPose =
-            observation.tagCount() == 0
-                || (observation.tagCount() == 1
-                    && observation.ambiguity() > maxAmbiguity)
-                || Math.abs(observation.pose().getZ())
-                    > maxZError
-                || observation.pose().getX() < 0.0
-                || observation.pose().getX() > aprilTagLayout.getFieldLength()
-                || observation.pose().getY() < 0.0
-                || observation.pose().getY() > aprilTagLayout.getFieldWidth();
-        
+        boolean rejectPose = observation.tagCount() == 0
+            || (observation.tagCount() == 1 && observation.ambiguity() > maxAmbiguity)
+            || Math.abs(observation.pose().getZ()) > maxZError
+            || observation.pose().getX() < 0.0
+            || observation.pose().getX() > aprilTagLayout.getFieldLength()
+            || observation.pose().getY() < 0.0
+            || observation.pose().getY() > aprilTagLayout.getFieldWidth();
+
         robotPoses.add(observation.pose());
         if (rejectPose) {
           robotPosesRejected.add(observation.pose());
@@ -140,8 +134,6 @@ public class Vision extends SubsystemBase {
   @FunctionalInterface
   public static interface VisionConsumer {
     public void accept(
-      Pose2d visionRobotMeters,
-      double timestampSeconds,
-      Matrix<N3, N1> visionMeasurementStdDevs);
+        Pose2d visionRobotMeters, double timestampSeconds, Matrix<N3, N1> visionMeasurementStdDevs);
   }
 }

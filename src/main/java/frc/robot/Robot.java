@@ -16,9 +16,11 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
 public class Robot extends LoggedRobot {
   private Command autoCommand;
-  private RobotContainer robotContainer = new RobotContainer();
+  private RobotContainer robotContainer;
 
   public Robot() {
+    Logger.start();
+    robotContainer = new RobotContainer();
     if (RobotBase.isReal()) {
       Logger.addDataReceiver(new WPILOGWriter());
       Logger.addDataReceiver(new NT4Publisher());
@@ -33,7 +35,6 @@ public class Robot extends LoggedRobot {
         Logger.addDataReceiver(new NT4Publisher());
       }
     }
-    Logger.start();
   }
 
   @Override

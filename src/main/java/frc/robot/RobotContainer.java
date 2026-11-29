@@ -4,6 +4,23 @@
 
 package frc.robot;
 
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
+import frc.robot.commands.DriveCommands;
+import frc.robot.subsystems.drivetrain.drive.Drive;
+import frc.robot.subsystems.drivetrain.drive.DriveConstants;
+import frc.robot.subsystems.drivetrain.gyro.GyroIO;
+import frc.robot.subsystems.drivetrain.gyro.GyroIOReal;
+import frc.robot.subsystems.drivetrain.module.ModuleIO;
+import frc.robot.subsystems.drivetrain.module.ModuleIOReal;
+import frc.robot.subsystems.drivetrain.module.ModuleIOSim;
+import frc.robot.subsystems.drivetrain.vision.Vision;
+import frc.robot.subsystems.drivetrain.vision.VisionConstants;
+import frc.robot.subsystems.drivetrain.vision.VisionIO;
+import frc.robot.subsystems.drivetrain.vision.VisionIOReal;
+import frc.robot.subsystems.drivetrain.vision.VisionIOSim;
+import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
+
 /*
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -87,5 +104,62 @@ public class RobotContainer {
       return Commands.print("No autonomous command configured");
     }
   */
+  private final Drive drive;
+  private final Vision vision;
 
+  private final CommandPS5Controller controller = new CommandPS5Controller(0);
+
+  private final LoggedDashboardChooser<Command> autoChooser;
+
+  public RobotContainer() {
+    switch (RobotConstants.currentMode) {
+      case REAL:
+        drive = new Drive(
+            new GyroIOReal(),
+            new ModuleIOReal(DriveConstants.FrontLeft),
+            new ModuleIOReal(DriveConstants.FrontRight),
+            new ModuleIOReal(DriveConstants.BackLeft),
+            new ModuleIOReal(DriveConstants.BackRight));
+        vision = new Vision(
+            drive::addVisionMeasurement,
+            new VisionIOReal(VisionConstants.camera0Name, VisionConstants.robotToCamera0));
+        break;
+      case SIM:
+        drive = new Drive(
+            new GyroIO() {},
+            new ModuleIOSim(DriveConstants.FrontLeft),
+            new ModuleIOSim(DriveConstants.FrontRight),
+            new ModuleIOSim(DriveConstants.BackLeft),
+            new ModuleIOSim(DriveConstants.BackRight));
+        vision = new Vision(
+            drive::addVisionMeasurement,
+            new VisionIOSim(
+                VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose));
+        break;
+      default:
+        drive = new Drive(
+            new GyroIO() {},
+            new ModuleIO() {},
+            new ModuleIO() {},
+            new ModuleIO() {},
+            new ModuleIO() {});
+        vision = new Vision(drive::addVisionMeasurement, new VisionIO[] {});
+        break;
+    }
+
+    autoChooser = new LoggedDashboardChooser<>("Auto Choices:");
+    configureButtonBindings();
+  }
+
+  private void configureButtonBindings() {
+    drive.setDefaultCommand(DriveCommands.joystickDrive(
+        drive,
+        -controller.getLeftY() * 0.8,
+        -controller.getLeftX() * 0.8,
+        -controller.getRightX()));
+  }
+
+  public Command getAutonomousCommand() {
+    return autoChooser.get();
+  }
 }

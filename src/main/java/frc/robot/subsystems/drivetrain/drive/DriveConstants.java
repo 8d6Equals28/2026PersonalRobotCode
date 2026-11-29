@@ -242,4 +242,6 @@ public class DriveConstants {
           modules);
     }
   }
+
+  public static final double deadband = 0.08;
 }

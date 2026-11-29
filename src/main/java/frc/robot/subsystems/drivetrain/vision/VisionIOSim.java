@@ -1,14 +1,13 @@
 package frc.robot.subsystems.drivetrain.vision;
 
 import static frc.robot.subsystems.drivetrain.vision.VisionConstants.aprilTagLayout;
-import java.util.function.Supplier;
-
-import org.photonvision.simulation.PhotonCameraSim;
-import org.photonvision.simulation.SimCameraProperties;
-import org.photonvision.simulation.VisionSystemSim;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Transform3d;
+import java.util.function.Supplier;
+import org.photonvision.simulation.PhotonCameraSim;
+import org.photonvision.simulation.SimCameraProperties;
+import org.photonvision.simulation.VisionSystemSim;
 
 public class VisionIOSim extends VisionIOReal {
   private static VisionSystemSim visionSim;

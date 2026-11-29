@@ -34,7 +34,8 @@ public class GyroIOReal implements GyroIO {
   public void updateInputs(GyroIOInputs inputs) {
     inputs.connected = BaseStatusSignal.refreshAll(yaw).equals(StatusCode.OK);
     inputs.yawPosition = Units.degreesToRotations(yaw.getValueAsDouble());
-    inputs.yawTimestamps = yawTimestampQueue.stream().mapToDouble(value -> (double) value).toArray();
+    inputs.yawTimestamps =
+        yawTimestampQueue.stream().mapToDouble(value -> (double) value).toArray();
     inputs.yawPositions = yawPositionQueue.stream()
         .mapToDouble(value -> Units.degreesToRotations((double) value))
         .toArray();
