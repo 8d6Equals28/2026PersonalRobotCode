@@ -1,3 +1,17 @@
 package frc.robot.subsystems.drivetrain.module;
 
-public class ModuleConstants {}
+import com.ctre.phoenix6.CANBus;
+import edu.wpi.first.math.system.plant.DCMotor;
+
+public class ModuleConstants {
+  public static final CANBus kCANBus = new CANBus("Default Name", "./logs/example.hoot");
+
+  public static final double driveKPSim = 0.05 * 2 * Math.PI;
+  public static final double driveKDSim = 0.0;
+  public static final double driveKSSim = 0.0;
+  public static final double driveKVRotSim = 0.91035;
+  public static final double turnKPSim = 8.0 * 2 * Math.PI;
+  public static final double turnKDSim = 0.0;
+  public static final DCMotor driveGearboxSim = DCMotor.getKrakenX60Foc(1);
+  public static final DCMotor turnGearboxSim = DCMotor.getKrakenX60Foc(1);
+}
