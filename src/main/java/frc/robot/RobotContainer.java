@@ -6,6 +6,7 @@ package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
+import frc.robot.commands.AlignPoses;
 import frc.robot.commands.DriveCommands;
 import frc.robot.subsystems.drivetrain.drive.Drive;
 import frc.robot.subsystems.drivetrain.drive.DriveConstants;
@@ -148,6 +149,7 @@ public class RobotContainer {
     }
 
     autoChooser = new LoggedDashboardChooser<>("Auto Choices:");
+    autoChooser.addOption("test", AlignPoses.sequence123(drive));
     configureButtonBindings();
   }
 
